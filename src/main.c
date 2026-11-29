@@ -184,6 +184,13 @@ int main(int argc, char *argv[]) {
         SDL_Quit();
         return 1;
     }
+    if (!SDL_SetGPUSwapchainParameters(device, win, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC)) {
+        SDL_Log("SDL_SetGPUSwapchainParameters failed: %s", SDL_GetError());
+        SDL_DestroyWindow(win);
+        SDL_DestroyGPUDevice(device);
+        SDL_Quit();
+        return 1;
+    }
 
     // Load Compiled Shaders Matching the Active Backend
     SDL_GPUShaderFormat backend_formats = SDL_GetGPUShaderFormats(device);
@@ -350,6 +357,7 @@ int main(int argc, char *argv[]) {
         } else {
             // Window minimized or occluded: still clear Nuklear's draw queue for the next frame
             nk_clear(ctx);
+            SDL_Delay(16);
         }
         SDL_SubmitGPUCommandBuffer(cmd);
 
