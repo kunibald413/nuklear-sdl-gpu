@@ -390,6 +390,7 @@ NK_API void nk_sdl_render(SDL_GPUCommandBuffer *cmd_buf, SDL_GPURenderPass *rend
     SDL_GetWindowSizeInPixels(sdl.win, &fb_w, &fb_h);
     if (win_w == 0 || win_h == 0 || fb_w == 0 || fb_h == 0) {
         nk_clear(&sdl.ctx);
+        nk_buffer_clear(&sdl.gpu.cmds);
         return;
     }
 
@@ -460,6 +461,7 @@ NK_API void nk_sdl_render(SDL_GPUCommandBuffer *cmd_buf, SDL_GPURenderPass *rend
     } // end nk_draw_foreach
 
     nk_clear(&sdl.ctx);
+    nk_buffer_clear(&sdl.gpu.cmds);
 }
 
 NK_API void nk_sdl_handle_grab(void) {
