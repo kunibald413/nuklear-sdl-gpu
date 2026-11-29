@@ -33,15 +33,14 @@
 #define MAX_VERTEX_BUFFER  (512 * 1024)
 #define MAX_ELEMENT_BUFFER (128 * 1024)
 
-// TODO NEXT TEST EXAMPLES
 // ======= EXAMPLES =======
 // #define INCLUDE_ALL
-// #define INCLUDE_STYLE
+#define INCLUDE_STYLE
 // #define INCLUDE_CALCULATOR
-// #define INCLUDE_CANVAS
+#define INCLUDE_CANVAS
 #define INCLUDE_OVERVIEW
-// #define INCLUDE_CONFIGURATOR
-// #define INCLUDE_NODE_EDITOR
+#define INCLUDE_CONFIGURATOR
+#define INCLUDE_NODE_EDITOR
 
 #ifdef INCLUDE_ALL
   #define INCLUDE_STYLE
@@ -53,22 +52,22 @@
 #endif
 
 #ifdef INCLUDE_STYLE
-  #include "../../demo/common/style.c"
+  #include "demo/common/style.c"
 #endif
 #ifdef INCLUDE_CALCULATOR
-  #include "../../demo/common/calculator.c"
+  #include "demo/common/calculator.c"
 #endif
 #ifdef INCLUDE_CANVAS
-  #include "../../demo/common/canvas.c"
+  #include "demo/common/canvas.c"
 #endif
 #ifdef INCLUDE_OVERVIEW
   #include "demo/common/overview.c"
 #endif
 #ifdef INCLUDE_CONFIGURATOR
-  #include "../../demo/common/style_configurator.c"
+  #include "demo/common/style_configurator.c"
 #endif
 #ifdef INCLUDE_NODE_EDITOR
-  #include "../../demo/common/node_editor.c"
+  #include "demo/common/node_editor.c"
 #endif
 
 
@@ -129,7 +128,7 @@ int main(int argc, char *argv[]) {
     struct nk_image img;
 
 #ifdef INCLUDE_CONFIGURATOR
-    static struct nk_color color_table;
+    static struct nk_color color_table[NK_COLOR_COUNT];
     memcpy(color_table, nk_default_color_style, sizeof(color_table));
 #endif
 
