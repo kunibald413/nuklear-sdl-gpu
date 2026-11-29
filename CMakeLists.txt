@@ -20,6 +20,7 @@ add_executable(${PROJECT_NAME} WIN32
 target_include_directories(${PROJECT_NAME} PRIVATE
     src
     shaders
+    vendored/nuklear
 )
 
 
