@@ -384,6 +384,27 @@ NK_API void nk_sdl_prepare_render(SDL_GPUCommandBuffer *cmd_buf, enum nk_anti_al
     SDL_EndGPUCopyPass(copy_pass);
 }
 
+
+NK_INTERN void nk_sdl_update_text_input(void) {
+    struct nk_context *ctx = &sdl.ctx;
+    bool active = false;
+
+    if (ctx->active) {
+        if (ctx->active->popup.win) {
+            active = ctx->active->popup.win->edit.active || ctx->active->popup.win->property.active;
+        } else {
+            active = ctx->active->edit.active || ctx->active->property.active;
+        }
+    }
+
+    if (active && !SDL_TextInputActive(sdl.win)) {
+        SDL_StartTextInput(sdl.win);
+    } else if (!active && SDL_TextInputActive(sdl.win)) {
+        SDL_StopTextInput(sdl.win);
+    }
+}
+
+
 NK_API void nk_sdl_render(SDL_GPUCommandBuffer *cmd_buf, SDL_GPURenderPass *render_pass) {
     int win_w, win_h, fb_w, fb_h;
     SDL_GetWindowSize(sdl.win, &win_w, &win_h);
@@ -460,6 +481,7 @@ NK_API void nk_sdl_render(SDL_GPUCommandBuffer *cmd_buf, SDL_GPURenderPass *rend
 
     } // end nk_draw_foreach
 
+    nk_sdl_update_text_input();
     nk_clear(&sdl.ctx);
     nk_buffer_clear(&sdl.gpu.cmds);
 }
