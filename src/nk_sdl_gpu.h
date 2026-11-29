@@ -84,7 +84,7 @@ static struct nk_sdl {
     struct nk_sdl_gpu_device gpu;
     struct nk_context ctx;
     struct nk_font_atlas atlas;
-    Uint64 delta_time_milliseconds_last;
+    Uint64 last_render_ns;
 } sdl;
 
 typedef struct Mat4f {
@@ -260,6 +260,8 @@ NK_API struct nk_context *nk_sdl_init(
     };
     sdl.gpu.transfer_buffer = SDL_CreateGPUTransferBuffer(device, &tbuf_info);
 
+    sdl.last_render_ns = SDL_GetTicksNS();
+    
     return &sdl.ctx;
 }
 
@@ -322,9 +324,9 @@ NK_API void nk_sdl_font_stash_end(void) {
 }
 
 NK_API void nk_sdl_prepare_render(SDL_GPUCommandBuffer *cmd_buf, enum nk_anti_aliasing AA) {
-    Uint64 now = SDL_GetTicks();
-    sdl.ctx.delta_time_seconds = (float)(now - sdl.delta_time_milliseconds_last) / 1000.0f;
-    sdl.delta_time_milliseconds_last = now;
+    Uint64 now = SDL_GetTicksNS();
+    sdl.ctx.delta_time_seconds = (float)(now - sdl.last_render_ns) / (float)SDL_NS_PER_SECOND;
+    sdl.last_render_ns = now;
 
     Uint8 *mapped = (Uint8 *)SDL_MapGPUTransferBuffer(sdl.gpu.device, sdl.gpu.transfer_buffer, true);
     NK_ASSERT(mapped != NULL);
