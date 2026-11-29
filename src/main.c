@@ -37,10 +37,10 @@
 // #define INCLUDE_ALL
 #define INCLUDE_STYLE
 // #define INCLUDE_CALCULATOR
-#define INCLUDE_CANVAS
+// #define INCLUDE_CANVAS
 #define INCLUDE_OVERVIEW
-#define INCLUDE_CONFIGURATOR
-#define INCLUDE_NODE_EDITOR
+// #define INCLUDE_CONFIGURATOR
+// #define INCLUDE_NODE_EDITOR
 
 #ifdef INCLUDE_ALL
   #define INCLUDE_STYLE
@@ -117,6 +117,54 @@ static SDL_GPUTexture *create_demo_texture(SDL_GPUDevice *device) {
 
     return tex;
 }
+
+static SDL_GPUTexture *load_texture(SDL_GPUDevice *device, const char *path) {
+    SDL_Surface *raw = SDL_LoadSurface(path); // bmp, png, jpeg
+    if (!raw) {
+        SDL_Log("SDL_LoadSurface(%s) failed: %s", path, SDL_GetError());
+        return NULL;
+    }
+
+    SDL_Surface *surf = SDL_ConvertSurface(raw, SDL_PIXELFORMAT_RGBA32);
+    SDL_DestroySurface(raw);
+    if (!surf) return NULL;
+
+    Uint32 size = (Uint32)(surf->w * surf->h * 4);
+    SDL_GPUTextureCreateInfo tex_info = {
+        .type = SDL_GPU_TEXTURETYPE_2D,
+        .format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,
+        .width = (Uint32)surf->w,
+        .height = (Uint32)surf->h,
+        .layer_count_or_depth = 1,
+        .num_levels = 1,
+        .usage = SDL_GPU_TEXTUREUSAGE_SAMPLER
+    };
+    SDL_GPUTexture *tex = SDL_CreateGPUTexture(device, &tex_info);
+
+    SDL_GPUTransferBufferCreateInfo tbuf_info = {
+        .usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD,
+        .size = size
+    };
+    SDL_GPUTransferBuffer *tbuf = SDL_CreateGPUTransferBuffer(device, &tbuf_info);
+    void *mapped = SDL_MapGPUTransferBuffer(device, tbuf, false);
+    memcpy(mapped, surf->pixels, size);
+    SDL_UnmapGPUTransferBuffer(device, tbuf);
+    SDL_DestroySurface(surf);
+
+    SDL_GPUCommandBuffer *cmd = SDL_AcquireGPUCommandBuffer(device);
+    SDL_GPUCopyPass *copy = SDL_BeginGPUCopyPass(cmd);
+    SDL_GPUTextureTransferInfo src = { .transfer_buffer = tbuf, .offset = 0 };
+    SDL_GPUTextureRegion dst = { .texture = tex, .w = tex_info.width, .h = tex_info.height, .d = 1 };
+    SDL_UploadToGPUTexture(copy, &src, &dst, false);
+    SDL_EndGPUCopyPass(copy);
+    SDL_SubmitGPUCommandBuffer(cmd);
+    SDL_ReleaseGPUTransferBuffer(device, tbuf);
+
+    return tex;
+}
+
+
+// END DEMO HELPERS
 
 // ----- MAIN ------
 int main(int argc, char *argv[]) {
@@ -243,9 +291,13 @@ int main(int argc, char *argv[]) {
         nk_sdl_font_stash_end();
     }
 
+    // textures
     SDL_GPUTexture *demo_tex = create_demo_texture(device);
     img = nk_image_ptr(demo_tex);
     bg.r = 0.10f; bg.g = 0.18f; bg.b = 0.24f; bg.a = 1.0f;
+
+    SDL_GPUTexture *my_tex = load_texture(device, "assets/bjarne.png");
+    struct nk_image my_img = nk_image_ptr(my_tex);
 
     bool running = true;
     while (running) {
@@ -316,6 +368,13 @@ int main(int argc, char *argv[]) {
         }
         nk_end(ctx);
 
+        if (nk_begin(ctx, "Hello", nk_rect(500, 100, 200, 200), window_flags)) {
+            struct nk_command_buffer *canvas = nk_window_get_canvas(ctx);
+            struct nk_rect total_space = nk_window_get_content_region(ctx);
+            nk_draw_image(canvas, total_space, &my_img, nk_white);
+        }
+        nk_end(ctx);
+
         /* -------------- EXAMPLES ---------------- */
         #ifdef INCLUDE_CALCULATOR
         calculator(ctx);
@@ -366,6 +425,9 @@ int main(int argc, char *argv[]) {
     nk_sdl_shutdown();
     if (demo_tex) {
         SDL_ReleaseGPUTexture(device, demo_tex);
+    }
+    if (my_tex) {
+        SDL_ReleaseGPUTexture(device, my_tex);
     }
     SDL_ReleaseWindowFromGPUDevice(device, win);
     SDL_DestroyWindow(win);
