@@ -16,4 +16,6 @@ for filename in "$SHADERS_DIR"/*.{vert,frag,comp}.hlsl; do
     [ -f "$filename" ] || continue
     stem=$(basename "$filename")
     "$SC" "$filename" -o "$COMPILED_DIR/${stem/.hlsl/.dxil}"
+    "$SC" "$filename" -o "$COMPILED_DIR/${stem/.hlsl/.msl}"
+    "$SC" "$filename" -o "$COMPILED_DIR/${stem/.hlsl/.spv}"
 done
