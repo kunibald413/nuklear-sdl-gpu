@@ -4,7 +4,7 @@ single-header backend and demo for [Nuklear](https://github.com/Immediate-Mode-U
 
 ## build & run
 
-tested on Windows using the **MSYS2 UCRT64** terminal:
+tested on Windows using the **MSYS2 UCRT64** terminal: Nuklear 4.13.4 | SDL 3.5.0 GPU (direct3d12)
 
 ```bash
 git clone --recurse-submodules https://github.com/kunibald413/nuklear-sdl-gpu

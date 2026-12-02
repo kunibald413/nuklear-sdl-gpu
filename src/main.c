@@ -209,8 +209,8 @@ int main(int argc, char *argv[]) {
         SDL_VERSIONNUM_MICRO(ver),
         SDL_GetGPUDeviceDriver(device)
     );
+    SDL_Log(title);
 
-    // Create Window and Claim it for the GPU Device
     SDL_Window *win = SDL_CreateWindow(
         title,
         WINDOW_WIDTH,
