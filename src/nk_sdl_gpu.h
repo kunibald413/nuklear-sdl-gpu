@@ -327,6 +327,8 @@ NK_API void nk_sdl_font_stash_end(void) {
 
     if (sdl.atlas.default_font) {
         nk_style_set_font(&sdl.ctx, &sdl.atlas.default_font->handle);
+    } else if (sdl.atlas.fonts) {
+        nk_style_set_font(&sdl.ctx, &sdl.atlas.fonts->handle);
     }
 }
 
